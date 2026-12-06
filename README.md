@@ -6,6 +6,7 @@
 [![PyTorch](https://img.shields.io/badge/PyTorch-2.2-EE4C2C?logo=pytorch&logoColor=white)](https://pytorch.org/)
 [![Tests](https://img.shields.io/badge/tests-25%20passing-brightgreen)](tests/)
 [![License](https://img.shields.io/badge/license-MIT-green)](LICENSE)
+[![Release](https://img.shields.io/github/v/release/Hasini2807/project33-multimodal-qi?color=6f42c1)](https://github.com/Hasini2807/project33-multimodal-qi/releases/tag/v1.0)
 [![Worklet](https://img.shields.io/badge/worklet-33%20%C2%B7%20Tier%204-6f42c1)](docs/15_worklet_workbook.md)
 
 A hot-rolled steel coil is inspected by a camera *and* by a human who writes a short shift note.
