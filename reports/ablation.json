@@ -1,0 +1,7 @@
+{
+  "note": "100% row reuses the final trained models; 10%/25% rows are separately retrained.",
+  "epochs": 10,
+  "seed": 2026,
+  "table": "reports/tables/ablation_lowdata.csv",
+  "figure": "reports/figures/ablation_lowdata.png"
+}

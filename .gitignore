@@ -1,0 +1,24 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.ipynb_checkpoints/
+
+# Raw / regenerable data
+data/raw/
+data/challenge/
+data/interim/
+data/processed/challenge_manifest.json
+
+# Large regenerable checkpoints from ablations
+models/ablation/
+
+# Demo runtime
+app/demo_feedback.db
+*.sqlite3
+
+# OS / editors
+.DS_Store
+.idea/
+.vscode/

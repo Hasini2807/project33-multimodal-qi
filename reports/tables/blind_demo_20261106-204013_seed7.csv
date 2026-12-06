@@ -1,0 +1,4 @@
+index,sample_id,truth,vision,text,fused,vision_ok,text_ok,fused_ok,confidence,evidence_level,latency_ms
+1,rolled-in_scale_275,rolled_in_scale,rolled_in_scale,rolled_in_scale,rolled_in_scale,True,True,True,0.9922,explicit,168.1
+2,inclusion_136,inclusion,inclusion,inclusion,inclusion,True,True,True,0.9758,explicit,21.3
+3,scratches_262,scratches,scratches,scratches,scratches,True,True,True,0.9977,vague,20.7

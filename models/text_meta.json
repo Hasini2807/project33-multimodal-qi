@@ -1,0 +1,48 @@
+{
+  "model": "tfidf_word_char + logistic_regression",
+  "best_C": 1.0,
+  "val_accuracy": 0.9055555555555556,
+  "val_macro_f1": 0.9057304506025406,
+  "val_nll": 0.3910412911567006,
+  "trials": [
+    {
+      "C": 0.1,
+      "val_accuracy": 0.8944444444444445,
+      "val_macro_f1": 0.8943704232951246,
+      "val_nll": 0.7950341299531181
+    },
+    {
+      "C": 0.3,
+      "val_accuracy": 0.8944444444444445,
+      "val_macro_f1": 0.8945842768159311,
+      "val_nll": 0.5264266601308987
+    },
+    {
+      "C": 1.0,
+      "val_accuracy": 0.9055555555555556,
+      "val_macro_f1": 0.9057304506025406,
+      "val_nll": 0.3910412911567006
+    },
+    {
+      "C": 3.0,
+      "val_accuracy": 0.9,
+      "val_macro_f1": 0.9003019402281294,
+      "val_nll": 0.3460223965372147
+    },
+    {
+      "C": 10.0,
+      "val_accuracy": 0.9055555555555556,
+      "val_macro_f1": 0.9054166733436961,
+      "val_nll": 0.34081265331651117
+    }
+  ],
+  "n_features": 6000,
+  "classes": [
+    "crazing",
+    "inclusion",
+    "patches",
+    "pitted_surface",
+    "rolled_in_scale",
+    "scratches"
+  ]
+}

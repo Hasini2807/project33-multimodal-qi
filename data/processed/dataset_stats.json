@@ -1,0 +1,107 @@
+{
+  "n_samples": 1797,
+  "classes": [
+    "crazing",
+    "inclusion",
+    "patches",
+    "pitted_surface",
+    "rolled_in_scale",
+    "scratches"
+  ],
+  "splits": {
+    "train": {
+      "n": 1437,
+      "class_counts": {
+        "crazing": 240,
+        "inclusion": 240,
+        "patches": 239,
+        "pitted_surface": 239,
+        "rolled_in_scale": 240,
+        "scratches": 239
+      },
+      "evidence_counts": {
+        "explicit": 883,
+        "vague": 267,
+        "ambiguous": 140,
+        "misleading": 89,
+        "none": 58
+      }
+    },
+    "val": {
+      "n": 180,
+      "class_counts": {
+        "crazing": 30,
+        "inclusion": 30,
+        "patches": 30,
+        "pitted_surface": 30,
+        "rolled_in_scale": 30,
+        "scratches": 30
+      },
+      "evidence_counts": {
+        "explicit": 117,
+        "vague": 24,
+        "ambiguous": 14,
+        "none": 13,
+        "misleading": 12
+      }
+    },
+    "test": {
+      "n": 180,
+      "class_counts": {
+        "crazing": 30,
+        "inclusion": 30,
+        "patches": 30,
+        "pitted_surface": 30,
+        "rolled_in_scale": 30,
+        "scratches": 30
+      },
+      "evidence_counts": {
+        "explicit": 102,
+        "vague": 48,
+        "ambiguous": 14,
+        "none": 9,
+        "misleading": 7
+      }
+    }
+  },
+  "evidence_levels": {
+    "explicit": 1102,
+    "vague": 339,
+    "ambiguous": 168,
+    "misleading": 108,
+    "none": 80
+  },
+  "note_length_words": {
+    "mean": 18.06,
+    "median": 18.0,
+    "min": 4,
+    "max": 33
+  },
+  "typo_rate": 0.13299944351697274,
+  "duplicate_note_rate": 0.0,
+  "generator": "template-v1.0",
+  "classes_overall": {
+    "crazing": 300,
+    "inclusion": 300,
+    "patches": 299,
+    "pitted_surface": 299,
+    "rolled_in_scale": 300,
+    "scratches": 299
+  },
+  "dispositions": {
+    "scrap": 899,
+    "rework": 599,
+    "hold_for_review": 299
+  },
+  "validation": {
+    "sources_in_multiple_splits": 0,
+    "unreadable_or_wrong_size": [],
+    "image_sizes": {
+      "(200, 200)": 1797
+    },
+    "exact_duplicate_groups": 0,
+    "empty_notes": 0,
+    "duplicate_notes": 0,
+    "missing_values": 0
+  }
+}

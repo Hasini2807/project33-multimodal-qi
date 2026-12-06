@@ -1,0 +1,25 @@
+cff-version: 1.2.0
+message: "If you use this code, please cite it using the metadata below."
+title: "Multi-Modal Quality Inspection: Fusing Camera Images and Inspector Notes for Hot-Rolled Steel Strip"
+abstract: >-
+  A calibrated late-fusion system that combines a ResNet-18 vision branch with a
+  TF-IDF + logistic-regression branch over synthetic inspector notes, benchmarked
+  against vision-only, text-only, early-fusion and confidence-gated variants on a
+  held-out 180-image NEU-DET split. Clean accuracy is saturated; the contribution is
+  robustness under seven camera degradations (+14.3 points pooled over vision, no
+  catastrophic failure mode) and label efficiency (83.9% harsh accuracy from 144
+  training images).
+authors:
+  - name: "Hasini"
+type: software
+license: MIT
+repository-code: "https://github.com/Hasini2807/project33-multimodal-qi"
+keywords:
+  - multimodal learning
+  - late fusion
+  - steel surface defects
+  - NEU-DET
+  - calibration
+  - robustness
+  - explainable AI
+  - PyTorch

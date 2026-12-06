@@ -1,0 +1,32 @@
+{
+  "dataset": "NEU-DET (Hot-Rolled Steel Strip Surface Defects)",
+  "upstream": "https://huggingface.co/datasets/KeenForgeAI/NEU-DET-corrected",
+  "original": "Northeastern University, Song & Yan (2013)",
+  "n_images": 1797,
+  "splits": {
+    "train": 1437,
+    "val": 180,
+    "test": 180
+  },
+  "note_generator": "template-v1.0",
+  "seed": 2026,
+  "csv_md5": "5294c7f9f845a483cac7d137a52126a4",
+  "columns": [
+    "sample_id",
+    "image_path",
+    "source_id",
+    "split",
+    "label",
+    "defect_class",
+    "disposition",
+    "note_text",
+    "evidence_level",
+    "note_style",
+    "has_typo",
+    "n_words",
+    "bbox_json",
+    "generator",
+    "human_reviewed",
+    "review_status"
+  ]
+}

@@ -1,0 +1,49 @@
+train=1437 val=180
+device=mps  train=1437  val=180
+trainable parameters: 11,179,590
+epoch 01/18 | train loss 0.473 acc 0.910 f1 0.910 | val loss 0.288 acc 1.000 f1 1.000
+epoch 02/18 | train loss 0.331 acc 0.972 f1 0.972 | val loss 0.291 acc 0.989 f1 0.989
+epoch 03/18 | train loss 0.331 acc 0.974 f1 0.974 | val loss 0.288 acc 1.000 f1 1.000
+epoch 04/18 | train loss 0.302 acc 0.981 f1 0.981 | val loss 0.258 acc 1.000 f1 1.000
+epoch 05/18 | train loss 0.281 acc 0.987 f1 0.987 | val loss 0.267 acc 1.000 f1 1.000
+epoch 06/18 | train loss 0.283 acc 0.985 f1 0.985 | val loss 0.252 acc 1.000 f1 1.000
+epoch 07/18 | train loss 0.279 acc 0.990 f1 0.990 | val loss 0.246 acc 1.000 f1 1.000
+/Users/hasini/Documents/Default Project/project33_multimodal_qi/.venv/lib/python3.9/site-packages/sklearn/linear_model/_logistic.py:1247: FutureWarning: 'multi_class' was deprecated in version 1.5 and will be removed in 1.7. From then on, it will always use 'multinomial'. Leave it to its default value to avoid this warning.
+  warnings.warn(
+early stopping at epoch 7 (best epoch 1)
+saved best checkpoint (epoch 1, val macro-F1 1.0000) -> /Users/hasini/Documents/Default Project/project33_multimodal_qi/models/vision_resnet18.pt
+fitting text model ...
+/Users/hasini/Documents/Default Project/project33_multimodal_qi/.venv/lib/python3.9/site-packages/sklearn/linear_model/_logistic.py:1247: FutureWarning: 'multi_class' was deprecated in version 1.5 and will be removed in 1.7. From then on, it will always use 'multinomial'. Leave it to its default value to avoid this warning.
+  warnings.warn(
+/Users/hasini/Documents/Default Project/project33_multimodal_qi/.venv/lib/python3.9/site-packages/sklearn/linear_model/_logistic.py:1247: FutureWarning: 'multi_class' was deprecated in version 1.5 and will be removed in 1.7. From then on, it will always use 'multinomial'. Leave it to its default value to avoid this warning.
+  warnings.warn(
+/Users/hasini/Documents/Default Project/project33_multimodal_qi/.venv/lib/python3.9/site-packages/sklearn/linear_model/_logistic.py:1247: FutureWarning: 'multi_class' was deprecated in version 1.5 and will be removed in 1.7. From then on, it will always use 'multinomial'. Leave it to its default value to avoid this warning.
+  warnings.warn(
+/Users/hasini/Documents/Default Project/project33_multimodal_qi/.venv/lib/python3.9/site-packages/sklearn/linear_model/_logistic.py:1247: FutureWarning: 'multi_class' was deprecated in version 1.5 and will be removed in 1.7. From then on, it will always use 'multinomial'. Leave it to its default value to avoid this warning.
+  warnings.warn(
+  C=0.1   val acc 0.8944  macro-F1 0.8944  NLL 0.7950
+  C=0.3   val acc 0.8944  macro-F1 0.8946  NLL 0.5264
+  C=1.0   val acc 0.9056  macro-F1 0.9057  NLL 0.3910
+  C=3.0   val acc 0.9000  macro-F1 0.9003  NLL 0.3460
+  C=10.0  val acc 0.9056  macro-F1 0.9054  NLL 0.3408
+saved text model (C=1.0) -> /Users/hasini/Documents/Default Project/project33_multimodal_qi/models/text_logreg.joblib
+training early fusion ...
+early fusion: text_dim=6000, trainable params=12,911,686, device=mps
+epoch 01/16 | train loss 0.521 f1 0.915 | val loss 0.314 acc 0.983 f1 0.983
+epoch 02/16 | train loss 0.313 f1 0.985 | val loss 0.267 acc 1.000 f1 1.000
+epoch 03/16 | train loss 0.291 f1 0.992 | val loss 0.263 acc 1.000 f1 1.000
+epoch 04/16 | train loss 0.278 f1 0.995 | val loss 0.264 acc 0.994 f1 0.994
+epoch 05/16 | train loss 0.265 f1 0.999 | val loss 0.249 acc 1.000 f1 1.000
+epoch 06/16 | train loss 0.269 f1 0.998 | val loss 0.252 acc 1.000 f1 1.000
+epoch 07/16 | train loss 0.261 f1 0.999 | val loss 0.249 acc 1.000 f1 1.000
+early fusion best epoch 2, val macro-F1 1.0000 -> /Users/hasini/Documents/Default Project/project33_multimodal_qi/models/early_fusion.pt
+fitting late fusion on validation split ...
+late fusion: T_v=0.50 T_t=0.70 w_vision=1.00 val acc=1.0000 f1=1.0000
+  gated: w_v=0.50 gamma=3.0 val acc=1.0000 f1=1.0000
+
+=== validation summary ===
+vision               acc=1.0000  macro-F1=1.0000  nll=0.0473
+text                 acc=0.9056  macro-F1=0.9057  nll=0.3910
+early_fusion         acc=1.0000  macro-F1=1.0000  nll=0.0568
+late_fusion          acc=1.0000  macro-F1=1.0000  nll=0.0059
+late_fusion_gated    acc=1.0000  macro-F1=1.0000  nll=0.0390

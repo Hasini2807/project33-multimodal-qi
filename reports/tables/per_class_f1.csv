@@ -1,0 +1,6 @@
+model,Crazing,Inclusion,Patches,Pitted surface,Rolled-in scale,Scratches
+vision,1.0,0.9655,1.0,0.9492,0.9677,0.9836
+text,0.8621,0.9677,0.9123,0.9655,0.871,0.9524
+early_fusion,1.0,1.0,1.0,1.0,1.0,1.0
+late_fusion,1.0,1.0,1.0,1.0,1.0,1.0
+late_fusion_gated,1.0,1.0,1.0,1.0,1.0,1.0

@@ -1,0 +1,6 @@
+model,label,accuracy,acc_ci_low,acc_ci_high,macro_f1,f1_ci_low,f1_ci_high,delta_acc_vs_vision,delta_acc_ci_low,delta_acc_ci_high,nll,brier,ece,mean_confidence
+vision,Vision only (ResNet-18),0.97778,0.95556,0.99444,0.97767,0.9524,0.99509,0.0,0.0,0.0,0.09078,0.02954,0.03774,0.95585
+text,Text only (TF-IDF + LR),0.92222,0.87778,0.96111,0.92183,0.87648,0.9593,-0.05556,-0.10556,-0.01111,0.35404,0.13147,0.12902,0.81233
+early_fusion,Early fusion (feature concat),1.0,1.0,1.0,1.0,1.0,1.0,0.02222,0.00556,0.04444,0.04857,0.00407,0.04684,0.95316
+late_fusion,Late fusion (weighted),1.0,1.0,1.0,1.0,1.0,1.0,0.02222,0.00556,0.04444,0.09355,0.03699,0.07608,0.92392
+late_fusion_gated,Late fusion (confidence-gated),1.0,1.0,1.0,1.0,1.0,1.0,0.02222,0.00556,0.04444,0.07449,0.02615,0.06356,0.93644

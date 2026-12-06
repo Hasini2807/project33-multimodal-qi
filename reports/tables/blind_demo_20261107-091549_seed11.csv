@@ -1,0 +1,11 @@
+index,sample_id,truth,vision,text,fused,vision_ok,text_ok,fused_ok,confidence,evidence_level,latency_ms
+1,patches_231,patches,patches,patches,patches,True,True,True,0.9812,explicit,192.1
+2,crazing_101,crazing,crazing,crazing,crazing,True,True,True,0.9561,explicit,20.9
+3,pitted_surface_7,pitted_surface,pitted_surface,pitted_surface,pitted_surface,True,True,True,0.9637,explicit,20.2
+4,inclusion_136,inclusion,inclusion,inclusion,inclusion,True,True,True,0.9758,explicit,19.9
+5,crazing_201,crazing,crazing,scratches,crazing,True,False,True,0.543,misleading,20.7
+6,inclusion_2,inclusion,inclusion,inclusion,inclusion,True,True,True,0.961,explicit,22.5
+7,pitted_surface_95,pitted_surface,pitted_surface,pitted_surface,pitted_surface,True,True,True,0.9747,vague,22.0
+8,patches_49,patches,patches,patches,patches,True,True,True,0.9841,vague,23.3
+9,patches_135,patches,patches,patches,patches,True,True,True,0.9798,explicit,24.7
+10,crazing_112,crazing,crazing,crazing,crazing,True,True,True,0.994,explicit,25.1

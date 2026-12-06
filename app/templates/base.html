@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Coil Inspector{% endblock %} · Project 33</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='app.css') }}">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark">33</span>
+      <div>
+        <strong>Coil Inspector</strong>
+        <span class="brand-sub">Multi-modal quality inspection · PBL-I</span>
+      </div>
+    </div>
+    <nav class="nav">
+      <a href="{{ url_for('index') }}" class="{% if request.endpoint == 'index' %}active{% endif %}">Inspect</a>
+      <a href="{{ url_for('dashboard') }}" class="{% if request.endpoint == 'dashboard' %}active{% endif %}">Feedback dashboard</a>
+      <span class="pill pill-neutral">{{ model_version }}</span>
+    </nav>
+  </header>
+
+  <main class="container">
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="footer">
+    <div>
+      <strong>Project 33 — Multi-Modal Quality Inspection (Vision + NLP)</strong>
+      <p>NEU-DET images paired with synthetic inspection notes. ResNet-18 · TF-IDF logistic regression · early and late fusion.</p>
+    </div>
+    <div class="footer-meta">
+      <span>Late fusion: w<sub>vision</sub> = {{ '%.2f'|format(fusion.weight_vision) }}, w<sub>text</sub> = {{ '%.2f'|format(fusion.weight_text) }}</span>
+      <span>Demo predictions and feedback are stored locally in SQLite.</span>
+    </div>
+  </footer>
+
+  {% block scripts %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,136 @@
+{% extends "base.html" %}
+{% block title %}Feedback dashboard{% endblock %}
+
+{% block content %}
+<section class="hero">
+  <div>
+    <h1>Reviewer feedback</h1>
+    <p class="lead">
+      Every inspection and every review is stored locally in <span class="mono">app/demo_feedback.db</span>.
+      This is the user-feedback loop the course asks for: the demo is not just a model, it collects
+      evidence about where the model helps and where it fails.
+    </p>
+  </div>
+  <div class="row">
+    <a class="btn secondary small" href="{{ url_for('api_stats') }}">Download JSON</a>
+    <a class="btn small" href="{{ url_for('index') }}">Back to inspector</a>
+  </div>
+</section>
+
+<div class="stats-grid">
+  <div class="stat">
+    <div class="value">{{ stats.n_predictions }}</div>
+    <div class="label">Inspections run</div>
+  </div>
+  <div class="stat">
+    <div class="value">{{ stats.n_feedback }}</div>
+    <div class="label">Feedback reviews ({{ (stats.feedback_coverage * 100)|round(0)|int }}% coverage)</div>
+  </div>
+  <div class="stat">
+    <div class="value">{{ (stats.helpful_rate * 100)|round(1) }}%</div>
+    <div class="label">Found the prediction useful ({{ stats.helpful_yes }} yes / {{ stats.helpful_no }} no)</div>
+  </div>
+  <div class="stat">
+    <div class="value">{{ (stats.accuracy_on_feedback * 100)|round(1) }}%</div>
+    <div class="label">Correct when a true class was supplied (n={{ stats.n_labeled }})</div>
+  </div>
+  <div class="stat">
+    <div class="value">{{ (stats.correction_rate * 100)|round(1) }}%</div>
+    <div class="label">Reviewer corrections</div>
+  </div>
+</div>
+
+<div class="layout">
+  <section>
+    <div class="card">
+      <h2>Feedback by predicted class</h2>
+      {% if stats.per_class %}
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Predicted class</th><th>Inspections</th><th>Confirmed correct</th><th>Accuracy*</th></tr></thead>
+          <tbody>
+            {% for row in stats.per_class %}
+            <tr>
+              <td>{{ row.cls|pretty_class }}</td>
+              <td>{{ row.n }}</td>
+              <td>{{ row.correct or 0 }}</td>
+              <td>{% if row.n and row.correct is not none %}{{ ((row.correct / row.n) * 100)|round(1) }}%{% else %}—{% endif %}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      <p class="tiny muted">* Uses only reviews where the reviewer supplied the true class; unlabelled reviews count against accuracy.</p>
+      {% else %}
+      <div class="empty">No predictions yet. <a href="{{ url_for('index') }}">Run an inspection</a> to start.</div>
+      {% endif %}
+    </div>
+
+    <div class="card">
+      <h2>Recent reviews</h2>
+      {% if stats.recent %}
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>When (UTC)</th><th>Predicted</th><th>True class</th><th>Useful</th><th>Comment</th></tr>
+          </thead>
+          <tbody>
+            {% for r in stats.recent %}
+            <tr>
+              <td class="tiny mono">{{ r.created_at[:19].replace('T', ' ') }}<br><span class="muted">{{ r.sample_id or 'upload' }}</span></td>
+              <td>{{ r.predicted_class|pretty_class }}<br><span class="tiny muted">{{ (r.confidence * 100)|round(1) }}%</span></td>
+              <td>
+                {% if r.actual_class %}
+                  {{ r.actual_class|pretty_class }}
+                  {% if r.actual_class == r.predicted_class %}<span class="pill pill-good">match</span>{% else %}<span class="pill pill-bad">correction</span>{% endif %}
+                {% else %}<span class="muted">not supplied</span>{% endif %}
+              </td>
+              <td>
+                {% if r.helpful == 1 %}<span class="pill pill-good">yes</span>
+                {% elif r.helpful == 0 %}<span class="pill pill-bad">no</span>
+                {% else %}<span class="muted">—</span>{% endif %}
+              </td>
+              <td class="small">{{ r.comment or '' }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+      <div class="empty">No reviews yet. Predictions are logged automatically; feedback appears here after you submit the form on the inspector page.</div>
+      {% endif %}
+    </div>
+  </section>
+
+  <section>
+    <div class="card">
+      <h2>Model card</h2>
+      <table>
+        <tbody>
+          <tr><td class="muted">Version</td><td class="mono">{{ model_version }}</td></tr>
+          <tr><td class="muted">Vision branch</td><td>ResNet-18, 160×160, fine-tuned</td></tr>
+          <tr><td class="muted">Text branch</td><td>TF-IDF word + char n-grams → logistic regression</td></tr>
+          <tr><td class="muted">Fusion</td><td>Calibrated weighted late fusion + confidence gate</td></tr>
+          <tr><td class="muted">w<sub>vision</sub> / w<sub>text</sub></td><td>{{ '%.2f'|format(fusion.weight_vision) }} / {{ '%.2f'|format(fusion.weight_text) }}</td></tr>
+          <tr><td class="muted">Temperature (V / T)</td><td>{{ '%.2f'|format(fusion.temperature_vision) }} / {{ '%.2f'|format(fusion.temperature_text) }}</td></tr>
+          <tr><td class="muted">Tuned on</td><td class="small">{{ fusion.tuning_sets|join(', ') }}</td></tr>
+          <tr><td class="muted">Selection rule</td><td class="small">{{ fusion.selection_rule }}</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="card">
+      <h2>What feedback unlocks</h2>
+      <ul class="small" style="margin:0; padding-left:18px; color:var(--muted)">
+        <li>Corrections become a hard-case list for the next training round.</li>
+        <li>Helpful / not-helpful separates model error from UX error.</li>
+        <li>Coverage tells you whether the demo is actually being used.</li>
+        <li>All rows can be exported as JSON for the PBL report appendix.</li>
+      </ul>
+      <p class="tiny muted" style="margin-top:10px">
+        No personal data is collected; the demo runs on localhost and the database is excluded from version control.
+      </p>
+    </div>
+  </section>
+</div>
+{% endblock %}

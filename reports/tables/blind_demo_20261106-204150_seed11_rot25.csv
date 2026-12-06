@@ -1,0 +1,16 @@
+index,sample_id,truth,vision,text,fused,vision_ok,text_ok,fused_ok,confidence,evidence_level,latency_ms
+1,patches_231,patches,patches,patches,patches,True,True,True,0.9813,explicit,166.4
+2,crazing_101,crazing,pitted_surface,crazing,crazing,False,True,True,0.6569,explicit,21.5
+3,pitted_surface_7,pitted_surface,pitted_surface,pitted_surface,pitted_surface,True,True,True,0.9637,explicit,20.8
+4,inclusion_136,inclusion,inclusion,inclusion,inclusion,True,True,True,0.9762,explicit,20.6
+5,crazing_201,crazing,pitted_surface,scratches,pitted_surface,False,False,False,0.621,misleading,21.2
+6,inclusion_2,inclusion,inclusion,inclusion,inclusion,True,True,True,0.8583,explicit,20.9
+7,pitted_surface_95,pitted_surface,pitted_surface,pitted_surface,pitted_surface,True,True,True,0.9747,vague,21.9
+8,patches_49,patches,patches,patches,patches,True,True,True,0.9841,vague,21.5
+9,patches_135,patches,patches,patches,patches,True,True,True,0.9796,explicit,22.9
+10,crazing_112,crazing,crazing,crazing,crazing,True,True,True,0.9934,explicit,23.5
+11,rolled-in_scale_58,rolled_in_scale,rolled_in_scale,crazing,rolled_in_scale,True,False,True,0.5872,none,24.0
+12,rolled-in_scale_135,rolled_in_scale,rolled_in_scale,rolled_in_scale,rolled_in_scale,True,True,True,0.9205,explicit,26.5
+13,crazing_92,crazing,crazing,crazing,crazing,True,True,True,0.79,vague,30.5
+14,rolled-in_scale_258,rolled_in_scale,rolled_in_scale,rolled_in_scale,rolled_in_scale,True,True,True,0.9937,explicit,37.9
+15,pitted_surface_55,pitted_surface,pitted_surface,pitted_surface,pitted_surface,True,True,True,0.9871,vague,35.6

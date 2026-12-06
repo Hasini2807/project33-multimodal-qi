@@ -1,0 +1,467 @@
+{% extends "base.html" %}
+{% block title %}Inspect a coil{% endblock %}
+
+{% block content %}
+<section class="hero">
+  <div>
+    <h1>Inspect a coil with vision + the inspector's note</h1>
+    <p class="lead">
+      Pick a NEU-DET test image (or upload your own), edit the inspection note, and see how the
+      calibrated late-fusion model combines the two signals. You can also degrade the image to
+      watch the note rescue the decision.
+    </p>
+  </div>
+  <div class="snapshot">
+    {% for m in metrics %}
+    <div class="chip">{{ m.label }}<strong>{{ m.accuracy }}%</strong>clean test accuracy</div>
+    {% endfor %}
+  </div>
+</section>
+
+<div class="layout">
+  <section>
+    <div class="card">
+      <div class="spread">
+        <h2>1 · Choose an image</h2>
+        <span class="pill pill-info">12 examples from the test split</span>
+      </div>
+      <div class="gallery" id="gallery">
+        {% for s in samples %}
+        <button type="button" class="sample" data-id="{{ s.sample_id }}" title="{{ s.defect_label }} · {{ s.evidence_level }} evidence">
+          <img src="{{ s.image_url }}" alt="{{ s.defect_label }} sample">
+          <span class="meta">{{ s.defect_label }}<br>{{ s.evidence_level }}</span>
+        </button>
+        {% endfor %}
+      </div>
+
+      <div class="dropzone" id="dropzone">
+        <img id="preview" alt="selected coil image"
+             src="{{ preselected.image_url if preselected else samples[0].image_url }}">
+        <div class="dz-text">
+          <strong class="small">Or upload a surface image</strong>
+          <p class="small muted" style="margin:4px 0 8px">JPG/PNG, up to 8 MB. Uploads have no ground-truth label.</p>
+          <button type="button" class="btn secondary small" id="chooseFile">Choose file</button>
+          <input type="file" id="fileInput" accept="image/*" class="hidden">
+        </div>
+      </div>
+
+      <label class="field" for="note">Inspection note</label>
+      <textarea id="note" placeholder="e.g. Line 2, Shift A — dark elongated inclusion centre of the strip; segregated for scrap.">{{ preselected.note if preselected else samples[0].note }}</textarea>
+      <div class="row small muted" id="noteMeta" style="margin-top:6px">
+        <span id="noteSource">Loaded from the paired dataset</span>
+        <span id="evidenceBadge" class="pill pill-neutral">{{ preselected.evidence_level if preselected else samples[0].evidence_level }} evidence</span>
+      </div>
+
+      <input type="hidden" id="sampleId" value="{{ preselected.sample_id if preselected else samples[0].sample_id }}">
+
+      <label class="field" for="degradation">Camera condition (simulated)</label>
+      <select id="degradation">
+        <option value="clean">Clean image</option>
+        {% for d in degradations %}
+        <option value="{{ d.key }}">{{ d.label }} — {{ d.description }}</option>
+        {% endfor %}
+      </select>
+
+      <div class="row" style="margin-top:16px">
+        <button type="button" class="btn" id="runBtn">Run inspection</button>
+        <button type="button" class="btn ghost small" id="resetBtn">Reset</button>
+        <span class="tiny muted" id="runHint">Late fusion · weighted + confidence-gated</span>
+      </div>
+    </div>
+
+    <div class="card" id="groundTruthCard">
+      <h2>2 · Ground truth (for practice)</h2>
+      <p class="small muted" id="groundTruthText">
+        Select a dataset sample to see its label. Uploaded images are unlabelled.
+      </p>
+      <div id="groundTruthBadge"></div>
+    </div>
+  </section>
+
+  <section id="resultPanel">
+    <div class="card" id="emptyState">
+      <div class="empty">
+        <strong>No inspection yet</strong>
+        <p class="small" style="margin:8px 0 0">
+          Pick a sample, adjust the note, then press <em>Run inspection</em>. The model returns a defect
+          class, a disposition, per-branch probabilities, a Grad-CAM heatmap and the note features it used.
+        </p>
+      </div>
+    </div>
+
+    <div id="result" class="hidden">
+      <div class="card">
+        <div class="verdict">
+          <div>
+            <div class="sub">Fused quality decision</div>
+            <div class="class-name" id="verdictClass">—</div>
+            <div class="sub" id="verdictDisposition">—</div>
+          </div>
+          <div style="text-align:right">
+            <div class="confidence" id="verdictConfidence">—</div>
+            <div class="sub">fused confidence</div>
+          </div>
+        </div>
+        <div class="row" style="margin-top:12px" id="verdictMeta"></div>
+        <div id="groundTruthResult" class="hidden" style="margin-top:10px"></div>
+
+        <h3 style="margin-top:18px">Fused class probabilities</h3>
+        <div class="bars" id="fusedBars"></div>
+
+        <details>
+          <summary>Per-branch detail and model configuration</summary>
+          <div class="branch-grid" id="branches" style="margin-top:10px"></div>
+          <p class="small muted" id="configLine" style="margin-top:10px"></p>
+        </details>
+      </div>
+
+      <div class="card">
+        <h2>Why did it decide that?</h2>
+        <div class="explain-grid">
+          <div>
+            <div class="spread">
+              <h3>Image attention (Grad-CAM)</h3>
+              <div class="toggle" id="camToggle">
+                <button type="button" data-view="cam" class="active">Heatmap</button>
+                <button type="button" data-view="original">Original</button>
+              </div>
+            </div>
+            <img id="camImg" class="explain-img" alt="Grad-CAM heatmap">
+            <p class="tiny muted">Red areas are the pixels that pushed the CNN towards the predicted class.</p>
+          </div>
+          <div>
+            <h3>Note evidence used by the text model</h3>
+            <div class="feature-chips" id="features"></div>
+            <p class="tiny muted" style="margin-top:8px">Top TF-IDF word/character features for the fused class. Empty when the note has no usable signal.</p>
+            <div id="noteApplied" class="small"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card feedback" id="feedbackCard">
+        <div class="spread">
+          <h2>3 · Give feedback</h2>
+          <span class="pill pill-neutral" id="feedbackPrediction"></span>
+        </div>
+        <p class="small muted">Feedback is stored in SQLite and summarised on the dashboard. It is the “user feedback” requirement of the PBL.</p>
+        <div class="row">
+          <div>
+            <label class="field" for="actualClass" style="margin-top:0">True class (if known)</label>
+            <select id="actualClass">
+              <option value="">Not sure / skip</option>
+              {% for c in classes %}<option value="{{ c.key }}">{{ c.label }}</option>{% endfor %}
+            </select>
+          </div>
+          <div>
+            <label class="field" for="helpful" style="margin-top:0">Was the prediction useful?</label>
+            <select id="helpful">
+              <option value="">Skip</option>
+              <option value="1">Yes, useful</option>
+              <option value="0">No, not useful</option>
+            </select>
+          </div>
+        </div>
+        <label class="field" for="comment">Comment (optional)</label>
+        <input type="text" id="comment" maxlength="500" placeholder="e.g. confused scratches with crazing">
+        <div class="row" style="margin-top:12px">
+          <button type="button" class="btn" id="feedbackBtn">Submit feedback</button>
+          <span class="tiny muted" id="feedbackStatus"></span>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script id="samples-data" type="application/json">{{ samples_json|tojson }}</script>
+<div class="toast" id="toast"></div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+(function () {
+  const samples = JSON.parse(document.getElementById("samples-data").textContent);
+  const $ = (id) => document.getElementById(id);
+  const state = { predictionId: null, payload: null, sampleId: $("sampleId").value || null, uploadedFile: null };
+
+  function toast(message, isError) {
+    const el = $("toast");
+    el.textContent = message;
+    el.className = "toast show" + (isError ? " error" : "");
+    clearTimeout(el._timer);
+    el._timer = setTimeout(() => { el.className = "toast"; }, 3400);
+  }
+
+  function setSelected(id) {
+    document.querySelectorAll(".sample").forEach((el) => {
+      el.classList.toggle("selected", el.dataset.id === id);
+    });
+  }
+
+  function applySample(id) {
+    const s = samples[id];
+    if (!s) return;
+    state.sampleId = id;
+    state.uploadedFile = null;
+    $("sampleId").value = id;
+    $("fileInput").value = "";
+    $("note").value = s.note;
+    $("preview").src = s.image_url;
+    $("noteSource").textContent = "Loaded from the paired dataset (" + s.sample_id + ")";
+    $("evidenceBadge").textContent = s.evidence_level + " evidence";
+    $("evidenceBadge").className = "pill " + (s.evidence_level === "explicit" ? "pill-good" : s.evidence_level === "misleading" ? "pill-bad" : "pill-info");
+    $("groundTruthText").innerHTML = "";
+    const strong = document.createElement("strong");
+    strong.textContent = "Ground truth: " + s.defect_label;
+    $("groundTruthText").appendChild(strong);
+    $("groundTruthText").appendChild(document.createTextNode(" · " + s.evidence_level + " note · " + s.disposition + " policy"));
+    $("groundTruthBadge").innerHTML = "";
+    setSelected(id);
+  }
+
+  document.querySelectorAll(".sample").forEach((el) => {
+    el.addEventListener("click", () => applySample(el.dataset.id));
+  });
+
+  $("chooseFile").addEventListener("click", () => $("fileInput").click());
+  $("fileInput").addEventListener("change", (ev) => {
+    const file = ev.target.files[0];
+    if (!file) return;
+    state.uploadedFile = file;
+    state.sampleId = null;
+    $("sampleId").value = "";
+    $("preview").src = URL.createObjectURL(file);
+    $("noteSource").textContent = "Uploaded image — write or paste the inspector's note";
+    $("evidenceBadge").textContent = "no dataset note";
+    $("evidenceBadge").className = "pill pill-warn";
+    $("groundTruthText").textContent = "Uploaded images are unlabelled. Enter the true class in the feedback form if you know it.";
+    $("groundTruthBadge").innerHTML = "";
+    setSelected(null);
+  });
+
+  const dz = $("dropzone");
+  ["dragenter", "dragover"].forEach((name) => dz.addEventListener(name, (e) => { e.preventDefault(); dz.classList.add("dragover"); }));
+  ["dragleave", "drop"].forEach((name) => dz.addEventListener(name, (e) => { e.preventDefault(); dz.classList.remove("dragover"); }));
+  dz.addEventListener("drop", (e) => {
+    if (e.dataTransfer.files && e.dataTransfer.files[0]) {
+      const dt = new DataTransfer();
+      dt.items.add(e.dataTransfer.files[0]);
+      $("fileInput").files = dt.files;
+      $("fileInput").dispatchEvent(new Event("change"));
+    }
+  });
+
+  function barRow(item, predicted) {
+    const row = document.createElement("div");
+    row.className = "bar-row" + (predicted ? " predicted" : "");
+    const name = document.createElement("span");
+    name.textContent = item.label;
+    const track = document.createElement("div");
+    track.className = "bar-track";
+    const fill = document.createElement("div");
+    fill.className = "bar-fill";
+    fill.style.width = Math.max(1.5, item.percent) + "%";
+    track.appendChild(fill);
+    const val = document.createElement("span");
+    val.className = "bar-val";
+    val.textContent = item.percent.toFixed(1) + "%";
+    row.append(name, track, val);
+    return row;
+  }
+
+  function pill(text, tone) {
+    const el = document.createElement("span");
+    el.className = "pill " + tone;
+    el.textContent = text;
+    return el;
+  }
+
+  function render(payload) {
+    state.payload = payload;
+    state.predictionId = payload.prediction_id;
+    $("emptyState").classList.add("hidden");
+    $("result").classList.remove("hidden");
+
+    $("verdictClass").textContent = payload.predicted.label;
+    $("verdictDisposition").textContent =
+      payload.predicted.disposition_label + " · " + (payload.agreement ? "branches agree" : "branches disagree");
+    $("verdictConfidence").textContent = (payload.predicted.confidence * 100).toFixed(1) + "%";
+
+    const meta = $("verdictMeta");
+    meta.innerHTML = "";
+    const dispositionTone = payload.predicted.disposition === "scrap" ? "pill-bad"
+      : payload.predicted.disposition === "rework" ? "pill-warn" : "pill-info";
+    meta.appendChild(pill(JSON.stringify(payload.predicted.disposition).replace(/"/g, "").replace(/_/g, " "), dispositionTone));
+    meta.appendChild(pill("vision " + payload.vision.label + " " + (payload.vision.confidence * 100).toFixed(1) + "%", "pill-neutral"));
+    meta.appendChild(pill("note " + payload.text.label + " " + (payload.text.confidence * 100).toFixed(1) + "%", "pill-neutral"));
+    meta.appendChild(pill("gated " + payload.gated_prediction.label + " " + (payload.gated_prediction.confidence * 100).toFixed(1) + "%", "pill-neutral"));
+    meta.appendChild(pill(payload.latency_ms.toFixed(0) + " ms", "pill-info"));
+
+    const gtBox = $("groundTruthResult");
+    if (payload.ground_truth) {
+      gtBox.classList.remove("hidden");
+      gtBox.innerHTML = "";
+      const correct = payload.ground_truth.key === payload.predicted.key;
+      gtBox.appendChild(pill("Ground truth: " + payload.ground_truth.label, correct ? "pill-good" : "pill-bad"));
+      if (!correct) {
+        gtBox.appendChild(document.createTextNode("  the demo got this one wrong — use the feedback form below."));
+      }
+    } else {
+      gtBox.classList.add("hidden");
+    }
+
+    const bars = $("fusedBars");
+    bars.innerHTML = "";
+    payload.probabilities.forEach((p) => bars.appendChild(barRow(p, p.key === payload.predicted.key)));
+
+    const branches = $("branches");
+    branches.innerHTML = "";
+    [["Vision only", payload.vision, "image"], ["Text only", payload.text, "note"]].forEach(([title, branch, icon]) => {
+      const box = document.createElement("div");
+      box.className = "branch";
+      const top = document.createElement("div");
+      top.className = "top";
+      const head = document.createElement("span");
+      head.className = "name";
+      head.textContent = title;
+      top.appendChild(head);
+      top.appendChild(pill(branch.confidence * 100 >= 0 ? (branch.confidence * 100).toFixed(1) + "%" : "—", "pill-neutral"));
+      const pred = document.createElement("div");
+      pred.className = "pred";
+      pred.textContent = branch.label;
+      const conf = document.createElement("div");
+      conf.className = "conf";
+      conf.textContent = icon === "image" ? "ResNet-18 softmax" : "TF-IDF + logistic regression";
+      const top3 = document.createElement("div");
+      top3.className = "bars";
+      top3.style.marginTop = "8px";
+      branch.probabilities.slice(0, 3).forEach((p) => top3.appendChild(barRow(p, p.key === branch.key)));
+      box.append(top, pred, conf, top3);
+      branches.appendChild(box);
+    });
+
+    $("configLine").textContent =
+      "Late fusion: w_vision=" + payload.fusion.weight_vision.toFixed(2) +
+      ", w_text=" + payload.fusion.weight_text.toFixed(2) +
+      " · temperatures " + payload.fusion.temperature_vision.toFixed(2) + " / " + payload.fusion.temperature_text.toFixed(2) +
+      " · model " + payload.model_version + (payload.degradation ? " · camera: " + payload.degradation : "");
+
+    const feats = $("features");
+    feats.innerHTML = "";
+    if (payload.text.contributions.length === 0) {
+      feats.appendChild(pill("no informative tokens", "pill-warn"));
+    } else {
+      payload.text.contributions.forEach((f) => {
+        const chip = document.createElement("span");
+        chip.className = "feature";
+        chip.textContent = f.feature + "  +" + f.contribution.toFixed(2);
+        feats.appendChild(chip);
+      });
+    }
+    $("noteApplied").textContent = payload.caveat || "";
+
+    $("camImg").src = payload.gradcam_data_uri;
+    document.querySelectorAll("#camToggle button").forEach((b) => b.classList.toggle("active", b.dataset.view === "cam"));
+    $("camImg").dataset.cam = payload.gradcam_data_uri;
+    $("camImg").dataset.original = payload.image_data_uri;
+
+    $("feedbackPrediction").textContent = "prediction " + payload.prediction_id.slice(0, 8);
+    $("actualClass").value = "";
+    $("helpful").value = "";
+    $("comment").value = "";
+    $("feedbackStatus").textContent = "";
+    $("feedbackBtn").disabled = false;
+    $("feedbackBtn").textContent = "Submit feedback";
+    $("feedbackCard").classList.remove("hidden");
+
+    if (window.innerWidth < 960) {
+      $("resultPanel").scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  }
+
+  document.querySelectorAll("#camToggle button").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const img = $("camImg");
+      img.src = btn.dataset.view === "cam" ? img.dataset.cam : img.dataset.original;
+      document.querySelectorAll("#camToggle button").forEach((b) => b.classList.toggle("active", b === btn));
+    });
+  });
+
+  $("runBtn").addEventListener("click", async () => {
+    const note = $("note").value.trim();
+    if (!state.sampleId && !state.uploadedFile) {
+      toast("Select a sample or upload an image first.", true);
+      return;
+    }
+    const form = new FormData();
+    form.append("note", note);
+    if (state.sampleId) form.append("sample_id", state.sampleId);
+    if (state.uploadedFile) form.append("image", state.uploadedFile);
+    const degradation = $("degradation").value;
+    if (degradation) form.append("degradation", degradation);
+
+    const btn = $("runBtn");
+    btn.disabled = true;
+    btn.textContent = "Inspecting…";
+    try {
+      const res = await fetch("/api/predict", { method: "POST", body: form });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "prediction failed");
+      render(data);
+    } catch (err) {
+      toast(err.message, true);
+    } finally {
+      btn.disabled = false;
+      btn.textContent = "Run inspection";
+    }
+  });
+
+  $("feedbackBtn").addEventListener("click", async () => {
+    if (!state.predictionId) return;
+    const btn = $("feedbackBtn");
+    btn.disabled = true;
+    $("feedbackStatus").textContent = "Saving…";
+    try {
+      const res = await fetch("/api/feedback", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          prediction_id: state.predictionId,
+          actual_class: $("actualClass").value,
+          helpful: $("helpful").value,
+          comment: $("comment").value,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "could not save feedback");
+      $("feedbackStatus").textContent = "";
+      btn.textContent = "Feedback saved ✓";
+      toast("Thanks — feedback saved. " + data.stats.n_feedback + " reviews collected.");
+    } catch (err) {
+      btn.disabled = false;
+      $("feedbackStatus").textContent = "";
+      toast(err.message, true);
+    }
+  });
+
+  $("resetBtn").addEventListener("click", () => {
+    const first = Object.keys(samples)[0];
+    if (first) applySample(first);
+    $("degradation").value = "clean";
+    $("result").classList.add("hidden");
+    $("emptyState").classList.remove("hidden");
+    state.predictionId = null;
+  });
+
+  const initial = state.sampleId;
+  if (initial && samples[initial]) applySample(initial);
+  else if (initial) {
+    fetch("/api/sample/" + encodeURIComponent(initial))
+      .then((r) => r.json())
+      .then((s) => { samples[s.sample_id] = s; applySample(s.sample_id); })
+      .catch(() => {});
+  } else if (Object.keys(samples).length) {
+    applySample(Object.keys(samples)[0]);
+  }
+})();
+</script>
+{% endblock %}

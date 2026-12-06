@@ -1,0 +1,302 @@
+{
+  "crazing": [
+    {
+      "feature": "word__hairline",
+      "weight": 1.1788
+    },
+    {
+      "feature": "word__fine",
+      "weight": 1.1187
+    },
+    {
+      "feature": "word__heat-check crazing",
+      "weight": 0.9254
+    },
+    {
+      "feature": "word__heat-check",
+      "weight": 0.9254
+    },
+    {
+      "feature": "char__ cra",
+      "weight": 0.9009
+    },
+    {
+      "feature": "char__ cr",
+      "weight": 0.9009
+    },
+    {
+      "feature": "word__fine texture",
+      "weight": 0.8262
+    },
+    {
+      "feature": "word__texture irregularity",
+      "weight": 0.8262
+    },
+    {
+      "feature": "char__cra",
+      "weight": 0.8181
+    },
+    {
+      "feature": "word__craze",
+      "weight": 0.7851
+    },
+    {
+      "feature": "word__craze pattern",
+      "weight": 0.7851
+    },
+    {
+      "feature": "word__pattern",
+      "weight": 0.7851
+    }
+  ],
+  "inclusion": [
+    {
+      "feature": "word__inclusion",
+      "weight": 1.4806
+    },
+    {
+      "feature": "word__dark",
+      "weight": 1.4063
+    },
+    {
+      "feature": "word__in",
+      "weight": 1.0336
+    },
+    {
+      "feature": "word__in the",
+      "weight": 1.0336
+    },
+    {
+      "feature": "word__particle",
+      "weight": 0.9803
+    },
+    {
+      "feature": "word__the surface",
+      "weight": 0.8367
+    },
+    {
+      "feature": "char__ncl",
+      "weight": 0.8254
+    },
+    {
+      "feature": "char__inc",
+      "weight": 0.7565
+    },
+    {
+      "feature": "char__incl",
+      "weight": 0.7565
+    },
+    {
+      "feature": "char__nclu",
+      "weight": 0.7469
+    },
+    {
+      "feature": "char__inclu",
+      "weight": 0.7469
+    },
+    {
+      "feature": "char__usi",
+      "weight": 0.7469
+    }
+  ],
+  "patches": [
+    {
+      "feature": "word__patch",
+      "weight": 1.7774
+    },
+    {
+      "feature": "word__oxide",
+      "weight": 1.2015
+    },
+    {
+      "feature": "word__grey",
+      "weight": 1.1407
+    },
+    {
+      "feature": "word__discolouration",
+      "weight": 1.0798
+    },
+    {
+      "feature": "word__patch centre",
+      "weight": 1.0678
+    },
+    {
+      "feature": "char__patc",
+      "weight": 0.9638
+    },
+    {
+      "feature": "char__patch",
+      "weight": 0.9638
+    },
+    {
+      "feature": "char__ patc",
+      "weight": 0.9638
+    },
+    {
+      "feature": "word__uneven grey",
+      "weight": 0.9029
+    },
+    {
+      "feature": "word__patch of",
+      "weight": 0.8855
+    },
+    {
+      "feature": "word__of scale",
+      "weight": 0.8855
+    },
+    {
+      "feature": "char__pat",
+      "weight": 0.8757
+    }
+  ],
+  "pitted_surface": [
+    {
+      "feature": "word__rough",
+      "weight": 1.3822
+    },
+    {
+      "feature": "word__pitted",
+      "weight": 1.3008
+    },
+    {
+      "feature": "word__depressions",
+      "weight": 1.0692
+    },
+    {
+      "feature": "word__cluster",
+      "weight": 1.027
+    },
+    {
+      "feature": "char__ pi",
+      "weight": 1.0059
+    },
+    {
+      "feature": "char__pit",
+      "weight": 0.9473
+    },
+    {
+      "feature": "word__pitted surface",
+      "weight": 0.922
+    },
+    {
+      "feature": "word__pits",
+      "weight": 0.9024
+    },
+    {
+      "feature": "char__ pit",
+      "weight": 0.8788
+    },
+    {
+      "feature": "word__finish",
+      "weight": 0.8615
+    },
+    {
+      "feature": "word__finish centre",
+      "weight": 0.8266
+    },
+    {
+      "feature": "word__depressions centre",
+      "weight": 0.7923
+    }
+  ],
+  "rolled_in_scale": [
+    {
+      "feature": "word__scale",
+      "weight": 1.303
+    },
+    {
+      "feature": "word__band",
+      "weight": 1.2884
+    },
+    {
+      "feature": "word__rework",
+      "weight": 1.1503
+    },
+    {
+      "feature": "word__for rework",
+      "weight": 1.1503
+    },
+    {
+      "feature": "word__rolled-in scale",
+      "weight": 0.8558
+    },
+    {
+      "feature": "word__rolled-in",
+      "weight": 0.8558
+    },
+    {
+      "feature": "char__ale",
+      "weight": 0.7811
+    },
+    {
+      "feature": "char__sca",
+      "weight": 0.7811
+    },
+    {
+      "feature": "char__scal",
+      "weight": 0.7811
+    },
+    {
+      "feature": "char__scale",
+      "weight": 0.7811
+    },
+    {
+      "feature": "char__cale",
+      "weight": 0.7811
+    },
+    {
+      "feature": "word__raised for",
+      "weight": 0.7808
+    }
+  ],
+  "scratches": [
+    {
+      "feature": "word__scratch",
+      "weight": 1.0995
+    },
+    {
+      "feature": "word__linear",
+      "weight": 0.9572
+    },
+    {
+      "feature": "word__kept",
+      "weight": 0.952
+    },
+    {
+      "feature": "word__to qa",
+      "weight": 0.9385
+    },
+    {
+      "feature": "word__qa",
+      "weight": 0.9385
+    },
+    {
+      "feature": "word__kept aside",
+      "weight": 0.9347
+    },
+    {
+      "feature": "word__aside for",
+      "weight": 0.9347
+    },
+    {
+      "feature": "word__aside",
+      "weight": 0.9347
+    },
+    {
+      "feature": "word__referred to",
+      "weight": 0.8862
+    },
+    {
+      "feature": "word__referred",
+      "weight": 0.8862
+    },
+    {
+      "feature": "word__held for",
+      "weight": 0.8845
+    },
+    {
+      "feature": "word__manual",
+      "weight": 0.8845
+    }
+  ]
+}
