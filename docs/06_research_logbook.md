@@ -443,6 +443,11 @@ the vision probabilities, and the payload reports `weight_vision = 1.0`, `weight
 `used_text = false`. A new test (`test_empty_note_falls_back_to_vision`) asserts that an empty note
 produces exactly the vision distribution. Test count: 25.
 
+🔁 **Follow-up (same phase):** the route still re-filled the empty box from the selected sample's
+paired note, so the fallback was reachable on an upload but not on the demo path the script uses.
+The route now respects an explicitly empty box for samples too; the same test covers both paths, and
+the verdict card shows the caveat beside the decision instead of two cards further down.
+
 **Lesson:** a caveat string is a specification. If the UI claims a fallback, a test must assert it.
 
 ---

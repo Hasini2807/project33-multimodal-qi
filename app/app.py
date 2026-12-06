@@ -373,8 +373,10 @@ def api_predict():
         else:
             degradation = None
 
-        if not note.strip() and sample is not None:
-            note = sample["note"]
+        # An empty note box means "no note supplied", even for a dataset sample.
+        # The sample's paired note is only a starting point in the UI; silently
+        # restoring it here would make the documented vision-only fallback
+        # unreachable and the caveat untrue.
 
         payload = predict_payload(image, note, source, sample=sample, degradation=degradation)
         return jsonify(payload)

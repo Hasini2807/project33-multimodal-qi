@@ -328,3 +328,13 @@ tbody tr:last-child td { border-bottom: 0; }
 .toast.error { background: var(--bad); }
 
 .hidden { display: none !important; }
+
+.caveat-box {
+  border-left: 3px solid var(--warn);
+  background: #fdf1dd;
+  color: #6b4a12;
+  border-radius: 8px;
+  padding: 9px 11px;
+  font-size: 12px;
+  line-height: 1.45;
+}

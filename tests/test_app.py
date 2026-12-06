@@ -43,7 +43,9 @@ def test_predict_contract(client, demo_module, monkeypatch, tmp_path):
 
 def test_prediction_with_degradation(client, demo_module, monkeypatch, tmp_path):
     monkeypatch.setattr(demo_module.store, "DB_PATH", tmp_path / "feedback.db")
-    response = _prediction_payload(client, degradation="harsh")
+    response = _prediction_payload(
+        client, degradation="harsh", note="dense hairline crack network centre of the strip"
+    )
     assert response.status_code == 200
     payload = response.get_json()
     assert payload["degradation"] == "harsh"
@@ -87,6 +89,17 @@ def test_empty_note_falls_back_to_vision(client, demo_module, monkeypatch, tmp_p
     for cls in CLASSES:
         assert abs(fused[cls] - vision[cls]) < 1e-6
     assert payload["caveat"]
+
+    # The same rule must hold for a dataset sample whose note was cleared:
+    # the paired note is a UI starting point, not hidden evidence.
+    sample_id = pd.read_csv(TEST_CSV).iloc[0]["sample_id"]
+    response = client.post("/api/predict", data={"sample_id": sample_id, "note": ""})
+    assert response.status_code == 200
+    sample_payload = response.get_json()
+    assert sample_payload["note_text"] == ""
+    assert sample_payload["fusion"]["used_text"] is False
+    assert sample_payload["fusion"]["weight_vision"] == 1.0
+    assert sample_payload["caveat"]
 
 
 def test_feedback_roundtrip_and_dashboard(client, demo_module, monkeypatch, tmp_path):

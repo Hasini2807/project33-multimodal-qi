@@ -14,7 +14,11 @@ Today those two signals are reviewed separately. This project asks a narrow, tes
 
 > **When does the inspector's note add information the image does not have — and when does it mislead?**
 
-![Robustness under camera degradation](reports/figures/challenge_robustness.png)
+![Live demo: clean camera, harsh camera, and note cleared](docs/media/demo_states.gif)
+
+*The same held-out coil in three states. Clean: both branches agree. Harsh: vision collapses to
+28.5%, the note rescues the call at 60.1%. Note cleared: the documented vision-only fallback runs,
+and the UI says so.*
 
 | Setting | Vision only | Text only | Early fusion | Late fusion |
 |---|---|---|---|---|
@@ -23,6 +27,8 @@ Today those two signals are reviewed separately. This project asks a narrow, tes
 | Harsh camera degradation | 45.6% | 92.2% | 74.4% | **85.6%** |
 | Only 10% of training images, harsh camera | 44.4% | 87.8% | 45.6% | **83.9%** |
 | Worst single condition | 45.6% | 92.2% | **30.6%** | **77.2%** |
+
+![Robustness under camera degradation](reports/figures/challenge_robustness.png)
 
 **The honest headline.** Clean accuracy is saturated — three systems tie at 100% — so the claim is
 *not* state of the art. Under seven camera degradations late fusion is **+14.3 points** over vision
